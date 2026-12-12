@@ -1,5 +1,18 @@
 import { DurableObject } from "cloudflare:workers";
 
+const migrationLookup: Record<number, () => Promise<{ default: string }>> = {
+  1: () => import("./migrations/version1.sql?raw"),
+  2: () => import("./migrations/version2.sql?raw"),
+  3: () => import("./migrations/version3.sql?raw"),
+  4: () => import("./migrations/version4.sql?raw"),
+  5: () => import("./migrations/version5.sql?raw"),
+  6: () => import("./migrations/version6.sql?raw"),
+  7: () => import("./migrations/version7.sql?raw"),
+  8: () => import("./migrations/version8.sql?raw"),
+  9: () => import("./migrations/version9.sql?raw"),
+  10: () => import("./migrations/version10.sql?raw"),
+};
+
 export class TestDurableObject extends DurableObject<Env> {
   getTables(): string[] {
     return this.ctx.storage.sql
