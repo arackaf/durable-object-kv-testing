@@ -64,6 +64,11 @@ function DurableObjectSection({ doId }: { doId: string }) {
     await setVersionOnDo({ data: { name: doId, version: targetVersion } });
   }
 
+  async function clearVersion() {
+    await clear({ data: doId });
+    await Promise.all([loadTables(), loadVersion()]);
+  }
+
   return (
     <section className="flex flex-col gap-4 rounded-md border p-4">
       <h2 className="text-lg font-semibold">{doId}</h2>
@@ -82,7 +87,7 @@ function DurableObjectSection({ doId }: { doId: string }) {
         </div>
 
         <div className="flex rounded-md bg-muted/50 p-3">
-          <Button variant="outline" onClick={() => clear({ data: doId })}>
+          <Button variant="outline" onClick={clearVersion}>
             Clear version
           </Button>
         </div>
