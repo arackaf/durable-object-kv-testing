@@ -1,6 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useMutation } from "@tanstack/react-query";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { getTables, getVersion } from "#/server-fns/test-durable-object";
@@ -43,43 +42,41 @@ function Home() {
 }
 
 function DurableObjectSection({ doId }: { doId: string }) {
-  const tables = useMutation({ mutationFn: () => getTables({ data: doId }) });
-  const version = useMutation({ mutationFn: () => getVersion({ data: doId }) });
+  const [tables, setTables] = useState<string[] | null>(null);
+  const [version, setVersion] = useState<string | null | undefined>(undefined);
+
+  async function loadTables() {
+    setTables(await getTables({ data: doId }));
+  }
+
+  async function loadVersion() {
+    setVersion(await getVersion({ data: doId }));
+  }
 
   return (
     <section className="flex flex-col gap-4 rounded-md border p-4">
       <h2 className="text-lg font-semibold">{doId}</h2>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <ResultPanel
-          buttonLabel="Get Tables"
-          pending={tables.isPending}
-          error={tables.error}
-          onClick={() => tables.mutate()}
-        >
-          {tables.isSuccess &&
-            (tables.data.length === 0 ? (
+        <ResultPanel buttonLabel="Get Tables" onClick={loadTables}>
+          {tables != null &&
+            (tables.length === 0 ? (
               <EmptyText>No tables</EmptyText>
             ) : (
               <ul className="list-inside list-disc font-mono text-sm">
-                {tables.data.map((name) => (
+                {tables.map((name) => (
                   <li key={name}>{name}</li>
                 ))}
               </ul>
             ))}
         </ResultPanel>
 
-        <ResultPanel
-          buttonLabel="Get Version"
-          pending={version.isPending}
-          error={version.error}
-          onClick={() => version.mutate()}
-        >
-          {version.isSuccess &&
-            (version.data === null ? (
+        <ResultPanel buttonLabel="Get Version" onClick={loadVersion}>
+          {version !== undefined &&
+            (version === null ? (
               <EmptyText>No version set</EmptyText>
             ) : (
-              <code className="font-mono text-sm">{version.data}</code>
+              <code className="font-mono text-sm">{version}</code>
             ))}
         </ResultPanel>
       </div>
@@ -89,27 +86,19 @@ function DurableObjectSection({ doId }: { doId: string }) {
 
 function ResultPanel({
   buttonLabel,
-  pending,
-  error,
   onClick,
   children,
 }: {
   buttonLabel: string;
-  pending: boolean;
-  error: Error | null;
   onClick: () => void;
   children: ReactNode;
 }) {
   return (
     <div className="flex flex-col items-start gap-2 rounded-md bg-muted/50 p-3">
-      <Button variant="outline" size="sm" disabled={pending} onClick={onClick}>
-        {pending ? "Loading…" : buttonLabel}
+      <Button variant="outline" size="sm" onClick={onClick}>
+        {buttonLabel}
       </Button>
-      {error ? (
-        <p className="text-sm text-destructive">{error.message}</p>
-      ) : (
-        children
-      )}
+      {children}
     </div>
   );
 }
