@@ -62,6 +62,7 @@ function DurableObjectSection({ doId }: { doId: string }) {
 
   async function applyVersion() {
     await setVersionOnDo({ data: { name: doId, version: targetVersion } });
+    await Promise.all([loadTables(), loadVersion()]);
   }
 
   async function clearVersion() {
