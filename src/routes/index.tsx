@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import { getTables, getVersion } from "#/server-fns/test-durable-object";
+import { getTables, getVersion, setVersion as setVersionOnDo } from "#/server-fns/test-durable-object";
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -53,9 +53,26 @@ function DurableObjectSection({ doId }: { doId: string }) {
     setVersion(await getVersion({ data: doId }));
   }
 
+  const [targetVersion, setTargetVersion] = useState(1);
+
+  async function applyVersion() {
+    await setVersionOnDo({ data: { name: doId, version: targetVersion } });
+  }
+
   return (
     <section className="flex flex-col gap-4 rounded-md border p-4">
       <h2 className="text-lg font-semibold">{doId}</h2>
+
+      <div className="flex max-w-xs gap-2">
+        <Input
+          type="number"
+          min={1}
+          max={10}
+          value={targetVersion}
+          onChange={(e) => setTargetVersion(e.target.valueAsNumber)}
+        />
+        <Button onClick={applyVersion}>Set version</Button>
+      </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <ResultPanel buttonLabel="Get Tables" onClick={loadTables}>

@@ -14,3 +14,9 @@ export const getVersion = createServerFn({ method: "POST" })
   .handler(async ({ data: name }) => {
     return env.TEST_DO.getByName(name).getVersion();
   });
+
+export const setVersion = createServerFn({ method: "POST" })
+  .validator((input: { name: string; version: number }) => input)
+  .handler(async ({ data: { name, version } }) => {
+    await env.TEST_DO.getByName(name).setVersion(version);
+  });

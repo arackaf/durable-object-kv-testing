@@ -27,4 +27,26 @@ export class TestDurableObject extends DurableObject<Env> {
     const version = this.ctx.storage.kv.get("version");
     return version === undefined ? null : JSON.stringify(version);
   }
+
+  async setVersion(version: number): Promise<void> {
+    const kv = this.ctx.storage.kv;
+    const currentVersion = kv.get<number>("version") ?? 0;
+    if (currentVersion > version) {
+      return;
+    }
+
+    // Load every migration's SQL first: transactionSync can't await.
+    const migrations: string[] = [];
+    for (let v = currentVersion + 1; v <= version; v++) {
+      const { default: sql } = await migrationLookup[v]();
+      migrations.push(sql);
+    }
+
+    this.ctx.storage.transactionSync(() => {
+      for (const sql of migrations) {
+        this.ctx.storage.sql.exec(sql);
+      }
+      kv.put("version", version);
+    });
+  }
 }
