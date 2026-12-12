@@ -9,4 +9,9 @@ export class TestDurableObject extends DurableObject<Env> {
       .toArray()
       .map((row) => row.name);
   }
+
+  getVersion(): string | null {
+    const version = this.ctx.storage.kv.get("version");
+    return version === undefined ? null : JSON.stringify(version);
+  }
 }
