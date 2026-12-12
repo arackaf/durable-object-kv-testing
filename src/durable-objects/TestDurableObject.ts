@@ -49,4 +49,13 @@ export class TestDurableObject extends DurableObject<Env> {
       kv.put("version", version);
     });
   }
+
+  clear(): void {
+    this.ctx.storage.transactionSync(() => {
+      for (let v = 1; v <= 10; v++) {
+        this.ctx.storage.sql.exec(`DROP TABLE IF EXISTS version${v}`);
+      }
+      this.ctx.storage.kv.delete("version");
+    });
+  }
 }

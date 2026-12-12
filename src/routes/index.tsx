@@ -2,7 +2,12 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import { getTables, getVersion, setVersion as setVersionOnDo } from "#/server-fns/test-durable-object";
+import {
+  clear,
+  getTables,
+  getVersion,
+  setVersion as setVersionOnDo,
+} from "#/server-fns/test-durable-object";
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -72,6 +77,9 @@ function DurableObjectSection({ doId }: { doId: string }) {
           onChange={(e) => setTargetVersion(e.target.valueAsNumber)}
         />
         <Button onClick={applyVersion}>Set version</Button>
+        <Button variant="outline" onClick={() => clear({ data: doId })}>
+          Clear
+        </Button>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">

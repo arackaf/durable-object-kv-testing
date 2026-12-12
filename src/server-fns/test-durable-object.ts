@@ -20,3 +20,9 @@ export const setVersion = createServerFn({ method: "POST" })
   .handler(async ({ data: { name, version } }) => {
     await env.TEST_DO.getByName(name).setVersion(version);
   });
+
+export const clear = createServerFn({ method: "POST" })
+  .validator(validateName)
+  .handler(async ({ data: name }) => {
+    await env.TEST_DO.getByName(name).clear();
+  });
