@@ -68,18 +68,24 @@ function DurableObjectSection({ doId }: { doId: string }) {
     <section className="flex flex-col gap-4 rounded-md border p-4">
       <h2 className="text-lg font-semibold">{doId}</h2>
 
-      <div className="flex max-w-xs gap-2">
-        <Input
-          type="number"
-          min={1}
-          max={10}
-          value={targetVersion}
-          onChange={(e) => setTargetVersion(e.target.valueAsNumber)}
-        />
-        <Button onClick={applyVersion}>Set version</Button>
-        <Button variant="outline" onClick={() => clear({ data: doId })}>
-          Clear
-        </Button>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="flex gap-2 rounded-md bg-muted/50 p-3">
+          <Input
+            type="number"
+            min={1}
+            max={10}
+            value={targetVersion}
+            onChange={(e) => setTargetVersion(e.target.valueAsNumber)}
+            className="max-w-24"
+          />
+          <Button onClick={applyVersion}>Set version</Button>
+        </div>
+
+        <div className="flex rounded-md bg-muted/50 p-3">
+          <Button variant="outline" onClick={() => clear({ data: doId })}>
+            Clear version
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
