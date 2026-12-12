@@ -3,6 +3,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "#/components/ui/select";
+import type { FailMode } from "#/durable-objects/TestDurableObject";
+import {
   clear,
   getTables,
   getVersion,
@@ -10,6 +18,14 @@ import {
 } from "#/server-fns/test-durable-object";
 
 export const Route = createFileRoute("/")({ component: Home });
+
+const NO_FAILURE = "NONE";
+const failOptions = [
+  { value: NO_FAILURE, label: "No failure" },
+  { value: "IN-SQL", label: "Fail in SQL" },
+  { value: "AFTER-SQL", label: "Fail after SQL" },
+  { value: "AFTER-VERSION", label: "Fail after version" },
+];
 
 function Home() {
   const [draftId, setDraftId] = useState("");
@@ -59,10 +75,18 @@ function DurableObjectSection({ doId }: { doId: string }) {
   }
 
   const [targetVersion, setTargetVersion] = useState(1);
+  const [failOption, setFailOption] = useState(NO_FAILURE);
 
   async function applyVersion() {
-    await setVersionOnDo({ data: { name: doId, version: targetVersion } });
-    await Promise.all([loadTables(), loadVersion()]);
+    const fail = (failOption === NO_FAILURE ? null : failOption) as FailMode;
+    try {
+      await setVersionOnDo({
+        data: { name: doId, version: targetVersion, fail },
+      });
+    } finally {
+      // Refresh even when the call throws, to see whether it rolled back.
+      await Promise.all([loadTables(), loadVersion()]);
+    }
   }
 
   async function clearVersion() {
@@ -84,6 +108,22 @@ function DurableObjectSection({ doId }: { doId: string }) {
             onChange={(e) => setTargetVersion(e.target.valueAsNumber)}
             className="max-w-24"
           />
+          <Select
+            items={failOptions}
+            value={failOption}
+            onValueChange={(value) => setFailOption(value ?? NO_FAILURE)}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {failOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Button onClick={applyVersion}>Set version</Button>
         </div>
 

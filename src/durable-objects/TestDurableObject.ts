@@ -1,5 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 
+export type FailMode = "IN-SQL" | "AFTER-SQL" | "AFTER-VERSION" | null;
+
 const migrationLookup: Record<number, () => Promise<{ default: string }>> = {
   1: () => import("./migrations/version1.sql?raw"),
   2: () => import("./migrations/version2.sql?raw"),
@@ -28,7 +30,7 @@ export class TestDurableObject extends DurableObject<Env> {
     return version === undefined ? null : JSON.stringify(version);
   }
 
-  async setVersion(version: number): Promise<void> {
+  async setVersion(version: number, fail: FailMode = null): Promise<void> {
     const kv = this.ctx.storage.kv;
     const currentVersion = kv.get<number>("version") ?? 0;
     if (currentVersion > version) {
@@ -45,8 +47,20 @@ export class TestDurableObject extends DurableObject<Env> {
     this.ctx.storage.transactionSync(() => {
       for (const sql of migrations) {
         this.ctx.storage.sql.exec(sql);
+        if (fail === "IN-SQL") {
+          throw new Error("Simulated failure: IN-SQL (after first migration)");
+        }
       }
+      if (fail === "AFTER-SQL") {
+        throw new Error("Simulated failure: AFTER-SQL (after all migrations)");
+      }
+
       kv.put("version", version);
+      if (fail === "AFTER-VERSION") {
+        throw new Error(
+          "Simulated failure: AFTER-VERSION (after version was set)",
+        );
+      }
     });
   }
 
