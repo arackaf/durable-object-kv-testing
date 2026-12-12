@@ -7,13 +7,13 @@ export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
   const [draftId, setDraftId] = useState("");
-  const [doId, setDoId] = useState<string | null>(null);
+  const [doIds, setDoIds] = useState<string[]>([]);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const id = draftId.trim();
     if (id) {
-      setDoId(id);
+      setDoIds((current) => [...current, id]);
     }
   }
 
@@ -29,11 +29,11 @@ function Home() {
         </div>
       </form>
 
-      {doId && (
-        <section>
-          <h2 className="text-lg font-semibold">{doId}</h2>
+      {doIds.map((id, i) => (
+        <section key={i} className="rounded-md border p-4">
+          <h2 className="text-lg font-semibold">{id}</h2>
         </section>
-      )}
+      ))}
     </div>
   );
 }
