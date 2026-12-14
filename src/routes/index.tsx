@@ -2,20 +2,9 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "#/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
 import type { FailMode } from "#/durable-objects/TestDurableObject";
-import {
-  clear,
-  getTables,
-  getVersion,
-  setVersion as setVersionOnDo,
-} from "#/server-fns/test-durable-object";
+import { clear, getTables, getVersion, setVersion as setVersionOnDo } from "#/server-fns/test-durable-object";
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -46,11 +35,7 @@ function Home() {
           Durable Object ID
         </label>
         <div className="flex max-w-md gap-2">
-          <Input
-            id="do-id"
-            value={draftId}
-            onChange={(e) => setDraftId(e.target.value)}
-          />
+          <Input id="do-id" value={draftId} onChange={(e) => setDraftId(e.target.value)} />
           <Button type="submit">Go</Button>
         </div>
       </form>
@@ -67,10 +52,7 @@ function DurableObjectSection({ doId }: { doId: string }) {
   const [version, setVersion] = useState<string | null | undefined>(undefined);
 
   async function read() {
-    const [newTables, newVersion] = await Promise.all([
-      getTables({ data: doId }),
-      getVersion({ data: doId }),
-    ]);
+    const [newTables, newVersion] = await Promise.all([getTables({ data: doId }), getVersion({ data: doId })]);
     setTables(newTables);
     setVersion(newVersion);
   }
@@ -109,11 +91,7 @@ function DurableObjectSection({ doId }: { doId: string }) {
             onChange={(e) => setTargetVersion(e.target.valueAsNumber)}
             className="max-w-24"
           />
-          <Select
-            items={failOptions}
-            value={failOption}
-            onValueChange={(value) => setFailOption(value ?? NO_FAILURE)}
-          >
+          <Select items={failOptions} value={failOption} onValueChange={(value) => setFailOption(value ?? NO_FAILURE)}>
             <SelectTrigger>
               <SelectValue />
             </SelectTrigger>

@@ -18,9 +18,7 @@ const migrationLookup: Record<number, () => Promise<{ default: string }>> = {
 export class TestDurableObject extends DurableObject<Env> {
   getTables(): string[] {
     return this.ctx.storage.sql
-      .exec<{ name: string }>(
-        "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name",
-      )
+      .exec<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
       .toArray()
       .map((row) => row.name);
   }
@@ -57,9 +55,7 @@ export class TestDurableObject extends DurableObject<Env> {
 
       kv.put("version", version);
       if (fail === "AFTER-VERSION") {
-        throw new Error(
-          "Simulated failure: AFTER-VERSION (after version was set)",
-        );
+        throw new Error("Simulated failure: AFTER-VERSION (after version was set)");
       }
     });
   }
