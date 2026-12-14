@@ -79,7 +79,7 @@ function DurableObjectSection({ doId }: { doId: string }) {
 
   return (
     <section className="flex flex-col gap-4 rounded-md border p-4">
-      <h2 className="text-lg font-semibold">{doId}</h2>
+      <h2 className="text-lg font-semibold">Durable Object ID: {doId}</h2>
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="flex gap-2 rounded-md bg-muted/50 p-3">
