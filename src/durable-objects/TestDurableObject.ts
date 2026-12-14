@@ -1,7 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
 
-export type FailMode = "IN-SQL" | "AFTER-SQL" | "AFTER-VERSION" | null;
-
 const migrationLookup: Record<number, () => Promise<{ default: string }>> = {
   1: () => import("./migrations/version1.sql?raw"),
   2: () => import("./migrations/version2.sql?raw"),
@@ -15,7 +13,16 @@ const migrationLookup: Record<number, () => Promise<{ default: string }>> = {
   10: () => import("./migrations/version10.sql?raw"),
 };
 
+const CURRENT_VERSION = 2;
+
 export class TestDurableObject extends DurableObject<Env> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+
+    ctx.blockConcurrencyWhile(async () => {
+      await this.setVersion(CURRENT_VERSION);
+    });
+  }
   getTables(): string[] {
     return this.ctx.storage.sql
       .exec<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
@@ -28,7 +35,7 @@ export class TestDurableObject extends DurableObject<Env> {
     return version === undefined ? null : JSON.stringify(version);
   }
 
-  async setVersion(version: number, fail: FailMode = null): Promise<void> {
+  async setVersion(version: number): Promise<void> {
     const kv = this.ctx.storage.kv;
     const currentVersion = kv.get<number>("version") ?? 0;
     if (currentVersion > version) {
@@ -45,27 +52,9 @@ export class TestDurableObject extends DurableObject<Env> {
     this.ctx.storage.transactionSync(() => {
       for (const sql of migrations) {
         this.ctx.storage.sql.exec(sql);
-        if (fail === "IN-SQL") {
-          throw new Error("Simulated failure: IN-SQL (after first migration)");
-        }
-      }
-      if (fail === "AFTER-SQL") {
-        throw new Error("Simulated failure: AFTER-SQL (after all migrations)");
       }
 
       kv.put("version", version);
-      if (fail === "AFTER-VERSION") {
-        throw new Error("Simulated failure: AFTER-VERSION (after version was set)");
-      }
-    });
-  }
-
-  clear(): void {
-    this.ctx.storage.transactionSync(() => {
-      for (let v = 1; v <= 10; v++) {
-        this.ctx.storage.sql.exec(`DROP TABLE IF EXISTS version${v}`);
-      }
-      this.ctx.storage.kv.delete("version");
     });
   }
 }

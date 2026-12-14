@@ -2,19 +2,9 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
-import type { FailMode } from "#/durable-objects/TestDurableObject";
-import { clear, getTables, getVersion, setVersion as setVersionOnDo } from "#/server-fns/test-durable-object";
+import { getTables, getVersion } from "#/server-fns/test-durable-object";
 
 export const Route = createFileRoute("/")({ component: Home });
-
-const NO_FAILURE = "NONE";
-const failOptions = [
-  { value: NO_FAILURE, label: "No failure" },
-  { value: "IN-SQL", label: "Fail in SQL" },
-  { value: "AFTER-SQL", label: "Fail after SQL" },
-  { value: "AFTER-VERSION", label: "Fail after version" },
-];
 
 function Home() {
   const [draftId, setDraftId] = useState("");
@@ -57,61 +47,9 @@ function DurableObjectSection({ doId }: { doId: string }) {
     setVersion(newVersion);
   }
 
-  const [targetVersion, setTargetVersion] = useState(1);
-  const [failOption, setFailOption] = useState(NO_FAILURE);
-
-  async function applyVersion() {
-    const fail = (failOption === NO_FAILURE ? null : failOption) as FailMode;
-    try {
-      await setVersionOnDo({
-        data: { name: doId, version: targetVersion, fail },
-      });
-    } finally {
-      // Refresh even when the call throws, to see whether it rolled back.
-      await read();
-    }
-  }
-
-  async function clearVersion() {
-    await clear({ data: doId });
-    await read();
-  }
-
   return (
     <section className="flex flex-col gap-4 rounded-md border p-4">
       <h2 className="text-lg font-semibold">Durable Object ID: {doId}</h2>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="flex gap-2 rounded-md bg-muted/50 p-3">
-          <Input
-            type="number"
-            min={1}
-            max={10}
-            value={targetVersion}
-            onChange={(e) => setTargetVersion(e.target.valueAsNumber)}
-            className="max-w-24"
-          />
-          <Select items={failOptions} value={failOption} onValueChange={(value) => setFailOption(value ?? NO_FAILURE)}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {failOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button onClick={applyVersion}>Set version</Button>
-        </div>
-
-        <div className="flex rounded-md bg-muted/50 p-3">
-          <Button variant="outline" onClick={clearVersion}>
-            Clear version
-          </Button>
-        </div>
-      </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <ResultPanel title="Tables">
