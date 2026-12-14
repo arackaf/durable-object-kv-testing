@@ -38,7 +38,7 @@ export class TestDurableObject extends DurableObject<Env> {
   async setVersion(version: number): Promise<void> {
     const kv = this.ctx.storage.kv;
     const currentVersion = kv.get<number>("version") ?? 0;
-    if (currentVersion > version) {
+    if (currentVersion >= version) {
       return;
     }
 
