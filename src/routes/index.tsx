@@ -66,12 +66,13 @@ function DurableObjectSection({ doId }: { doId: string }) {
   const [tables, setTables] = useState<string[] | null>(null);
   const [version, setVersion] = useState<string | null | undefined>(undefined);
 
-  async function loadTables() {
-    setTables(await getTables({ data: doId }));
-  }
-
-  async function loadVersion() {
-    setVersion(await getVersion({ data: doId }));
+  async function read() {
+    const [newTables, newVersion] = await Promise.all([
+      getTables({ data: doId }),
+      getVersion({ data: doId }),
+    ]);
+    setTables(newTables);
+    setVersion(newVersion);
   }
 
   const [targetVersion, setTargetVersion] = useState(1);
@@ -85,13 +86,13 @@ function DurableObjectSection({ doId }: { doId: string }) {
       });
     } finally {
       // Refresh even when the call throws, to see whether it rolled back.
-      await Promise.all([loadTables(), loadVersion()]);
+      await read();
     }
   }
 
   async function clearVersion() {
     await clear({ data: doId });
-    await Promise.all([loadTables(), loadVersion()]);
+    await read();
   }
 
   return (
@@ -135,7 +136,7 @@ function DurableObjectSection({ doId }: { doId: string }) {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <ResultPanel buttonLabel="Get Tables" onClick={loadTables}>
+        <ResultPanel title="Tables">
           {tables != null &&
             (tables.length === 0 ? (
               <EmptyText>No tables</EmptyText>
@@ -148,7 +149,7 @@ function DurableObjectSection({ doId }: { doId: string }) {
             ))}
         </ResultPanel>
 
-        <ResultPanel buttonLabel="Get Version" onClick={loadVersion}>
+        <ResultPanel title="Version">
           {version !== undefined &&
             (version === null ? (
               <EmptyText>No version set</EmptyText>
@@ -157,24 +158,20 @@ function DurableObjectSection({ doId }: { doId: string }) {
             ))}
         </ResultPanel>
       </div>
+
+      <div>
+        <Button variant="outline" onClick={read}>
+          Read
+        </Button>
+      </div>
     </section>
   );
 }
 
-function ResultPanel({
-  buttonLabel,
-  onClick,
-  children,
-}: {
-  buttonLabel: string;
-  onClick: () => void;
-  children: ReactNode;
-}) {
+function ResultPanel({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-2 rounded-md bg-muted/50 p-3">
-      <Button variant="outline" size="sm" onClick={onClick}>
-        {buttonLabel}
-      </Button>
+      <h3 className="text-sm font-medium text-muted-foreground">{title}</h3>
       {children}
     </div>
   );
